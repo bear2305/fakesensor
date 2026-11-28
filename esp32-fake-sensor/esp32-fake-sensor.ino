@@ -1,5 +1,5 @@
 /*
-  Fake Fingerprint Sensor — ESP32 (Wokwi)
+  Fake Fingerprint Sensor — ESP32
   ---------------------------------------------------------------------------
   Emulates the binary UART protocol used by Adafruit_Fingerprint.h
   (AS608 / R30x-style protocol) without a real fingerprint sensor.
@@ -7,7 +7,9 @@
   Includes support for 256-byte signature transfer via UPCHAR/DOWNCHAR.
 
   Connect this ESP32's UART pins to a second board running a normal
-  Adafruit_Fingerprint sketch.
+  Adafruit_Fingerprint sketch (real hardware, Velxio, or any simulator that
+  supports more than one board). For Wokwi, use the custom chip in
+  ../wokwi-custom-chip instead.
 
   Four switches control the simulated finger:
     - BIT0, BIT1, BIT2 = 3-bit finger identity (0..7)
@@ -57,7 +59,14 @@ static const uint16_t MAX_PACKET_LENGTH = 256;
 static const uint16_t CHUNK_SIZE = 128;
 // ===========================================================================
 
+// Classic ESP32 has UART0..2 (UART0 = USB monitor), so UART2 is free.
+// ESP32-C3/C6/S2 have fewer UARTs, so use UART1 there. Change the pins above
+// if your board's default UART1 pins clash with the USB/boot pins.
+#if CONFIG_IDF_TARGET_ESP32
 HardwareSerial SensorSerial(2);
+#else
+HardwareSerial SensorSerial(1);
+#endif
 
 // ---------------------------------------------------------------------------
 // Protocol constants
@@ -96,10 +105,8 @@ enum Command : uint8_t {
   CMD_GETECHO         = 0x40
 };
 
-// NOTE: renamed OK -> FP_OK. The ESP32 Arduino core (esp32-hal.h, pulled in
-// via Arduino.h) already defines a global symbol called OK, and since this
-// is a plain (unscoped) enum, its members leak into the enclosing namespace.
-// That caused: "error: 'OK' conflicts with a previous declaration".
+// The OK status is named FP_OK because the ESP32 Arduino core already defines
+// a global symbol called OK, which clashes with this unscoped enum.
 enum Status : uint8_t {
   FP_OK              = 0x00,
   ERR_PACKETRECEIVE  = 0x01,
@@ -132,10 +139,9 @@ int16_t modelCode = -1;
 uint8_t rawBuffer1[256];
 uint8_t rawBuffer2[256];
 
-// DELIBERATE FAKE-SENSOR FEATURE -- DO NOT REMOVE:
-// Internal 512-byte representation is a 256-byte fake template duplicated
-// twice. This is intentionally different from a genuine fingerprint
-// template and lets the simulator recognize its own deterministic format.
+// Fake-sensor design choice: the 512-byte representation is a 256-byte fake
+// template duplicated twice. It is deliberately not a genuine fingerprint
+// template, so the simulator can recognize its own deterministic format.
 uint8_t rawTemplate512[512];
 
 // Most recent successful GETIMAGE result.
@@ -879,7 +885,7 @@ void processPacket(uint8_t packetType, const uint8_t *payload, uint16_t payloadL
   const uint16_t argsLen = payloadLen - 1;
 
   if (ENFORCE_PASSWORD &&
-      cmd != CMD_VERIFYPASSWORD && cmd != CMD_SETPASSWORD && cmd != CMD_GETECHO &&
+      cmd != CMD_VERIFYPASSWORD && cmd != CMD_GETECHO &&
       !authenticated) {
     sendSimpleStatus(ERR_PASSFAIL);
     return;
@@ -1071,11 +1077,13 @@ void setup() {
   pendingDownloadSlot = 0;
   memset(downloadBuffer, 0, sizeof(downloadBuffer));
 
+  // Larger RX buffer so back-to-back DOWNCHAR packets survive debug printing.
+  SensorSerial.setRxBufferSize(1024);
   SensorSerial.begin(SENSOR_BAUD, SERIAL_8N1, PIN_SENSOR_RX, PIN_SENSOR_TX);
 
   if (DEBUG) {
     Serial.println("\n==============================================");
-    Serial.println(" Fake Fingerprint Sensor - ESP32 / Wokwi");
+    Serial.println(" Fake Fingerprint Sensor - ESP32");
     Serial.println("==============================================");
     Serial.printf("Sensor RX: GPIO%d | TX: GPIO%d\n", PIN_SENSOR_RX, PIN_SENSOR_TX);
     Serial.printf("Baud: %lu | Templates: %u\nReady.\n", (unsigned long)SENSOR_BAUD, MAX_TEMPLATES);
