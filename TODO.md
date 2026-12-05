@@ -34,6 +34,18 @@
 
     Commands: 0x18 (WriteNotepad) and 0x19 (ReadNotepad)
 
+
+
+
+#TODO
+
+
+
+improve master test code with more features
+
+raspberry PI dev board support
+
+
     What's lacking: AS608 modules usually include a small non-volatile "notepad" flash page where developers can store arbitrary configuration bytes or user metadata strings (e.g., device status or configuration flags).
 
     Current state: Completely unimplemented; the fake sensor database only manages template slots (templateCode[]), not general-purpose data blocks.
