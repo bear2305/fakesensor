@@ -28,5 +28,7 @@
 
   4 ESP32-S3 DevKit  (rx ,tx) at (16,17)
   
-  5
+  5 ESP32-C3 DevKit (rx,tx) (0,1) (GPIO0, GPIO1, GPIO3, GPIO10) Also usable: GPIO4–GPIO7 (if not using external JTAG)
+  
+  6 
  
