@@ -32,7 +32,18 @@
   
   6 ESP32-C3 SuperMini (rx,tx) (0,1) Best free pins: GPIO0, GPIO1, GPIO3, GPIO4, GPIO5, GPIO6, GPIO7, GPIO10 (depending on whether GPIO20/GPIO21 are broken out on your specific board revision).
 
-  7  
+  7 ESP32-C6 (rx,tx) (0,1) Best free pins: GPIO0, GPIO1, GPIO2, GPIO3, GPIO10, GPIO11, GPIO22, GPIO23 (check your exact dev board silkscreen; avoid holding GPIO2 LOW at boot).
 
+  8 M5 Cardputer ADV(ESP32-S3) --(rx,tx) (3,4) or other available pins
+
+  9 
+
+
+
+
+
+
+
+  
   
  
