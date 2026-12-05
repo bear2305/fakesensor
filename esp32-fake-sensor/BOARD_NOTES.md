@@ -30,5 +30,9 @@
   
   5 ESP32-C3 DevKit (rx,tx) (0,1) (GPIO0, GPIO1, GPIO3, GPIO10) Also usable: GPIO4–GPIO7 (if not using external JTAG)
   
-  6 
+  6 ESP32-C3 SuperMini (rx,tx) (0,1) Best free pins: GPIO0, GPIO1, GPIO3, GPIO4, GPIO5, GPIO6, GPIO7, GPIO10 (depending on whether GPIO20/GPIO21 are broken out on your specific board revision).
+
+  7  
+
+  
  
