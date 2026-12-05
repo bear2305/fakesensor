@@ -4,7 +4,8 @@
  ESP32-CAM
  
  XIAO ESP32-S3
-
+ 
+Arduino Nano ESP32
 
  # Tested
 
