@@ -5,7 +5,9 @@
  
  XIAO ESP32-S3
  
-Arduino Nano ESP32
+ Arduino Nano ESP32
+ 
+ XIAO ESP32-S3
 
  # Tested
 
