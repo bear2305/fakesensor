@@ -1,8 +1,9 @@
 # unsupported or untested
  XIAO ESP32
  
- ESP32-CAMC3 
+ ESP32-CAM
  
+ XIAO ESP32-S3
 
 
  # Tested
@@ -20,5 +21,9 @@
   
   2 ESP32 DevKit C V4 (rx ,tx) at (16,17)
 
-  2 
+  3 Wemos Lolin32 Lite  (rx ,tx) at (16,17)
+
+  4 ESP32-S3 DevKit  (rx ,tx) at (16,17)
+  
+  5
  
