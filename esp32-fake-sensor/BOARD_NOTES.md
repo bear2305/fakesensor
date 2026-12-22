@@ -8,15 +8,6 @@
  Arduino Nano ESP32
  
  XIAO ESP32-S3
-
- # Tested
-
- 
-  
-  ESP32-C3 Mini 1 serial 1, optional switches pins 
-  
-  ESP32-C6-WROOM-1 serial 1 ,optional switches pins
-  etc
   
  # Tested at velxio
  
