@@ -27,7 +27,8 @@ Pins are listed as **(RX, TX)** from the fake sensor's side. Wire sensor RX to m
 | Finger BIT2 | D6 | 9 |
 | Finger present | D7 | 10 |
 
-- Use the D names in code, not bare GPIO numbers.
+- GPIO numbers (5, 6, 7, 8, 9, 10) worked at Velxio.
+- On real hardware, prefer the D names (D2–D7): with the default "By Arduino pin" numbering, a bare 5 means D5, not GPIO5.
 - USB Serial Monitor runs at 115200 and the sensor UART at 57600.
 
 ## Switches (all boards)
