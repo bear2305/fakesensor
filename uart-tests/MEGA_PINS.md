@@ -1,4 +1,4 @@
-Correct. On the Mega 2560 (ATmega2560 chip), the hardware UART pins are fixed in silicon and can't be remapped. The ESP32 can reroute its UARTs to almost any GPIO through its GPIO matrix, but AVR chips have no equivalent.
+On the Mega 2560 (ATmega2560 chip), the hardware UART pins are fixed in silicon and can't be remapped. The ESP32 can reroute its UARTs to almost any GPIO through its GPIO matrix, but AVR chips have no equivalent.
 
 | Port | RX | TX |
 |---|---|---|
