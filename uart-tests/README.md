@@ -5,4 +5,4 @@ test this code on ARDUINO MEGA UNO NANO BOARD First  To be sure that the tx rx p
 
 
 
-raspberry pi pico w recevir on working , continue the bug bounty
+Raspberry pi pico w receiver on working , continue the bug bounty
