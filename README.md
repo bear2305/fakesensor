@@ -34,6 +34,30 @@ A **software emulator** of the binary UART protocol used by [`Adafruit_Fingerpri
 
 Always share **GND** between boards, and use level shifting / dividers between 5V and 3.3V UART pins.
 
+```mermaid
+flowchart LR
+    subgraph Master["Master Board (Adafruit_Fingerprint sketch)"]
+        M_TX[TX]
+        M_RX[RX]
+    end
+
+    subgraph Fake["Fake Sensor (this project)"]
+        F_RX["RX — GPIO16"]
+        F_TX["TX — GPIO17"]
+        B0["BIT0 — GPIO32"]
+        B1["BIT1 — GPIO33"]
+        B2["BIT2 — GPIO25"]
+        FP["FINGER_PRESENT — GPIO26"]
+    end
+
+    M_TX -->|UART 57600 baud| F_RX
+    F_TX -->|UART 57600 baud| M_RX
+    SW1((Switch)) --- B0
+    SW2((Switch)) --- B1
+    SW3((Switch)) --- B2
+    SW4((Switch)) --- FP
+```
+
 ## Configuration
 
 Key constants live near the top of each emulator target:
