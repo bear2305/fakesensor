@@ -1,5 +1,8 @@
 # Fake Fingerprint Sensor — AS608 / R30x UART Emulator
 
+<img width="1846" height="1033" alt="Screenshot (929)" src="https://github.com/user-attachments/assets/5c7f43bc-e2f7-4922-b885-a9f848f5980d" />
+
+
 A **software emulator** of the binary UART protocol used by [`Adafruit_Fingerprint.h`](https://github.com/adafruit/Adafruit-Fingerprint-Sensor-Library) (AS608 / R30x-style optical fingerprint modules), with implementations for **ESP32**, **classic Arduino (Uno/Nano/Mega)**, and a **Wokwi custom chip** (`wokwi-custom-chip/`), plus master test sketches and Tinkercad workarounds.
 
 > Flip switches to simulate a finger touching the sensor (`BIT0`–`BIT2` for identity `0..7`, plus `FINGER_PRESENT`), and a master board running `Adafruit_Fingerprint` can enroll, search, match, store, delete, and transfer templates.
