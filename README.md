@@ -31,47 +31,32 @@ Online simulators have no fingerprint sensor. This project fills that gap: **the
 
 ## Circuit diagrams
 
-### Arduino (Uno / Nano)
+Always share **GND** between boards, and use level shifting / dividers between 5V and 3.3V UART pins.
 
 ```mermaid
 flowchart LR
-    M["Master board<br/>(your code)"]
-    S["Fake sensor board"]
-    SW["4 switches"]
-    M -->|"D11 TX to D10 RX"| S
-    S -->|"D11 TX to D10 RX"| M
-    M ---|GND| S
-    SW -->|"D2, D3, D4, D5"| S
-    SW --- G["GND"]
+    subgraph Master["Master Board (Adafruit_Fingerprint sketch)"]
+        M_TX[TX]
+        M_RX[RX]
+    end
+
+    subgraph Fake["Fake Sensor (this project)"]
+        F_RX["RX — GPIO16"]
+        F_TX["TX — GPIO17"]
+        B0["BIT0 — GPIO32"]
+        B1["BIT1 — GPIO33"]
+        B2["BIT2 — GPIO25"]
+        FP["FINGER_PRESENT — GPIO26"]
+    end
+
+    M_TX -->|UART 57600 baud| F_RX
+    F_TX -->|UART 57600 baud| M_RX
+    SW1((Switch)) --- B0
+    SW2((Switch)) --- B1
+    SW3((Switch)) --- B2
+    SW4((Switch)) --- FP
 ```
 
-### ESP32
-
-```mermaid
-flowchart LR
-    M["Master ESP32<br/>(your code)"]
-    S["Fake sensor ESP32"]
-    SW["4 switches"]
-    M -->|"GPIO17 TX to GPIO16 RX"| S
-    S -->|"GPIO17 TX to GPIO16 RX"| M
-    M ---|GND| S
-    SW -->|"GPIO32, 33, 25, 26"| S
-    SW --- G["GND"]
-```
-
-### Wokwi
-
-```mermaid
-flowchart LR
-    M["Master board<br/>(your code)"]
-    C["Fake sensor custom chip"]
-    SW["4 switches"]
-    M -->|"TX to Rx"| C
-    C -->|"Tx to RX"| M
-    M ---|"VCC and GND"| C
-    SW -->|"switch1-3, present_finger_switch"| C
-    SW --- G["GND"]
-```
 
 ## Quick start (two boards)
 
