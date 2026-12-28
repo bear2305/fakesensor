@@ -35,18 +35,18 @@ Always share **GND** between boards, and use level shifting / dividers between 5
 
 ```mermaid
 flowchart LR
-    subgraph Master["Master Board (Adafruit_Fingerprint sketch)"]
+    subgraph Master["Your Master Board (Adafruit_Fingerprint sketch)"]
         M_TX[TX]
         M_RX[RX]
     end
 
     subgraph Fake["Fake Sensor (this project)"]
-        F_RX["RX — GPIO16"]
-        F_TX["TX — GPIO17"]
-        B0["BIT0 — GPIO32"]
-        B1["BIT1 — GPIO33"]
-        B2["BIT2 — GPIO25"]
-        FP["FINGER_PRESENT — GPIO26"]
+        F_RX["RX "]
+        F_TX["TX "]
+        B0["BIT0 "]
+        B1["BIT1 "]
+        B2["BIT2 "]
+        FP["FINGER_PRESENT "]
     end
 
     M_TX -->|UART 57600 baud| F_RX
