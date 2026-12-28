@@ -1,123 +1,195 @@
-# Fake Fingerprint Sensor — AS608 / R30x UART Emulator
+# Fake Fingerprint Sensor: AS608 / R30x UART Emulator
 
-<img width="1846" height="1033" alt="Screenshot (929)" src="https://github.com/user-attachments/assets/5c7f43bc-e2f7-4922-b885-a9f848f5980d" />
+Test fingerprint sensor code without the sensor. Switches simulate a finger, and your master board talks to the emulator over UART using the AS608 / R30x packet protocol used by the [Adafruit Fingerprint Sensor Library](https://github.com/adafruit/Adafruit-Fingerprint-Sensor-Library).
 
+Versions are included for **ESP32**, **Arduino (Uno / Nano / Mega)** and a **Wokwi custom chip**.
 
+<img width="1846" height="1033" alt="Screenshot of the fake fingerprint sensor project" src="https://github.com/user-attachments/assets/5c7f43bc-e2f7-4922-b885-a9f848f5980d" />
 
+## Why this project exists
 
+Online simulators have no fingerprint sensor. This project fills that gap: **the fake sensor stands in for the real module**, so you can run your own fingerprint project.
 
-__
+**Use your own master code** (the code that controls the fingerprint sensor). The master sketches here are only for testing that the fake sensor works.
 
+## Which code do I use?
 
-Fake Fingerprint Sensor — AS608 / R30x UART Emulator
+| Your sensor board or simulator | Fake sensor code | Optional test master |
+|---|---|---|
+| Arduino Uno / Nano / Mega | [`arduino-fake-sensor.ino`](arduino-fake-sensor/arduino-fake-sensor.ino) | [`arduino-master.ino`](arduino-master/arduino-master.ino) |
+| ESP32 boards | [`esp32-fake-sensor.ino`](esp32-fake-sensor/esp32-fake-sensor.ino) | [`esp32-master.ino`](esp32-master/esp32-master.ino) |
+| Wokwi | [`chip.c`](wokwi-custom-chip/chip.c) and [`chip.json`](wokwi-custom-chip/chip.json) | Either master above |
+| Tinkercad (Arduino) | [`arduino-fake-sensor.ino`](arduino-fake-sensor/arduino-fake-sensor.ino) at 2400 baud | [`tinkercad-master.ino`](tinkercad/tinkercad-master/tinkercad-master.ino) |
 
+## Online simulators
 
+| Simulator | How to use this project |
+|---|---|
+| [Wokwi](https://wokwi.com/) | Needs the [custom chip](wokwi-custom-chip/README.md): one master board plus the chip |
+| [Velxio](https://velxio.dev/) | Two boards: one runs the fake sensor, one runs your master code |
+| [Tinkercad](https://www.tinkercad.com/) | Two Arduino boards at 2400 baud, see [Tinkercad notes](tinkercad/README.md) |
 
-A **software emulator** of the binary UART protocol used by [`Adafruit_Fingerprint.h`](https://github.com/adafruit/Adafruit-Fingerprint-Sensor-Library) (AS608 / R30x-style optical fingerprint modules), with implementations for **ESP32**, **classic Arduino (Uno/Nano/Mega)**, and a **Wokwi custom chip** (`wokwi-custom-chip/`), plus master test sketches and Tinkercad workarounds.
+## Circuit diagrams
 
-> Flip switches to simulate a finger touching the sensor (`BIT0`–`BIT2` for identity `0..7`, plus `FINGER_PRESENT`), and a master board running `Adafruit_Fingerprint` can enroll, search, match, store, delete, and transfer templates.
-
-## Repository Layout
-
-- `esp32-fake-sensor/` — ESP32 emulator sketch + [`BOARD_NOTES.md`](esp32-fake-sensor/BOARD_NOTES.md)
-- `arduino-fake-sensor/` — AVR/Arduino-ported emulator (RAM-trimmed for 2 KB boards; `SoftwareSerial` or `Serial1`)
-- `wokwi-custom-chip/` — Single-board Wokwi custom chip (`chip.c`, `chip.json`, `README.md`)
-- `esp32-master/` & `arduino-master/` — Interactive master test sketches
-- `tinkercad/` — Tinkercad inline-library workaround + [`README.md`](tinkercad/README.md)
-- `uart-tests/` — Hardware UART bring-up/sanity utilities + [`MEGA_PINS.md`](uart-tests/MEGA_PINS.md)
-
-## Features
-
-- Drop-in AS608/R30x packet framing (`0xEF01` header, address, type, length, checksum)
-- Enrollment (`GetImage` -> `Image2Tz` -> `RegModel` -> `Store`), 1:1 `Match`, and 1:N `Search` / `HiSpeedSearch`
-- Chunked `UPCHAR` / `DOWNCHAR` template transfers (128-byte chunks; 256B RAM / 512B Flash export)
-- Optional password checks (`SetPassword` / `VerifyPassword`)
-- Database management (`Delete`, `Empty`, `TemplateCount`, `ReadSysParam`) and `GetEcho` (`0x40`)
-
-## Hardware & Wiring (ESP32 Default)
-
-| Signal | GPIO | Notes |
-|---|---:|---|
-| Sensor RX | 16 | <- Master TX |
-| Sensor TX | 17 | -> Master RX |
-| Finger BIT0 (LSB) | 32 | Switch, active LOW (`INPUT_PULLUP`) |
-| Finger BIT1 | 33 | Switch, active LOW (`INPUT_PULLUP`) |
-| Finger BIT2 (MSB) | 25 | Switch, active LOW (`INPUT_PULLUP`) |
-| Finger Present | 26 | Switch, active LOW (`INPUT_PULLUP`) |
-
-Always share **GND** between boards, and use level shifting / dividers between 5V and 3.3V UART pins.
+### Arduino (Uno / Nano)
 
 ```mermaid
 flowchart LR
-    subgraph Master["Master Board (Adafruit_Fingerprint sketch)"]
-        M_TX[TX]
-        M_RX[RX]
-    end
-
-    subgraph Fake["Fake Sensor (this project)"]
-        F_RX["RX — GPIO16"]
-        F_TX["TX — GPIO17"]
-        B0["BIT0 — GPIO32"]
-        B1["BIT1 — GPIO33"]
-        B2["BIT2 — GPIO25"]
-        FP["FINGER_PRESENT — GPIO26"]
-    end
-
-    M_TX -->|UART 57600 baud| F_RX
-    F_TX -->|UART 57600 baud| M_RX
-    SW1((Switch)) --- B0
-    SW2((Switch)) --- B1
-    SW3((Switch)) --- B2
-    SW4((Switch)) --- FP
+    M["Master board<br/>(your code)"]
+    S["Fake sensor board"]
+    SW["4 switches"]
+    M -->|"D11 TX to D10 RX"| S
+    S -->|"D11 TX to D10 RX"| M
+    M ---|GND| S
+    SW -->|"D2, D3, D4, D5"| S
+    SW --- G["GND"]
 ```
 
-## Configuration
+### ESP32
 
-Key constants live near the top of each emulator target:
+```mermaid
+flowchart LR
+    M["Master ESP32<br/>(your code)"]
+    S["Fake sensor ESP32"]
+    SW["4 switches"]
+    M -->|"GPIO17 TX to GPIO16 RX"| S
+    S -->|"GPIO17 TX to GPIO16 RX"| M
+    M ---|GND| S
+    SW -->|"GPIO32, 33, 25, 26"| S
+    SW --- G["GND"]
+```
 
-| Constant | Default | Scope / Notes |
-|---|---:|---|
-| `SENSOR_BAUD` | `57600` | All targets |
-| `DEBUG` | `true` / `1` | All targets (disable on AVR `SoftwareSerial` if timing drops bytes) |
-| `ENFORCE_PASSWORD` | `false` / `0` | All targets |
-| `MAX_TEMPLATES` | `200` | All targets |
-| `DEVICE_ADDRESS` | `0xFFFFFFFF` | All targets |
-| `CHUNK_SIZE` | `128` | All targets |
-| `MAX_PACKET_LENGTH` | `256` | `esp32-fake-sensor.ino` only |
-| `DOWNLOAD_TOTAL_TIMEOUT_MS` | `5000` | All targets |
-| `DOWNLOAD_PACKET_TIMEOUT_MS` | `2000` | All targets |
+### Wokwi
 
-## Supported Commands
+```mermaid
+flowchart LR
+    M["Master board<br/>(your code)"]
+    C["Fake sensor custom chip"]
+    SW["4 switches"]
+    M -->|"TX to Rx"| C
+    C -->|"Tx to RX"| M
+    M ---|"VCC and GND"| C
+    SW -->|"switch1-3, present_finger_switch"| C
+    SW --- G["GND"]
+```
+
+## Quick start (two boards)
+
+1. Install **Adafruit Fingerprint Sensor Library** from the Arduino Library Manager.
+2. Flash `esp32-fake-sensor/` or `arduino-fake-sensor/` to the sensor board.
+3. Flash your own fingerprint code to the master board (or a test master from the table above).
+4. Wire the boards and switches as shown below.
+5. With a test master, open its Serial Monitor at **115200** baud.
+6. Choose `3` to enroll, enter an ID from 0 to 162, then use the switches as prompted.
+
+For a single board in Wokwi, use the [custom chip](wokwi-custom-chip/README.md) instead.
+
+## Wiring
+
+Always connect **GND** between boards. When mixing 5V and 3.3V boards, use a level shifter or voltage divider on the 5V TX line.
+
+### ESP32
+
+| Master | Sensor |
+|---|---|
+| GPIO17 (TX) | GPIO16 (RX) |
+| GPIO16 (RX) | GPIO17 (TX) |
+
+### Arduino Uno / Nano
+
+| Master | Sensor |
+|---|---|
+| D11 (TX) | D10 (RX) |
+| D10 (RX) | D11 (TX) |
+
+For a Mega or Leonardo sensor, you can set `USE_SOFTWARE_SERIAL` to `false` to use `Serial1` (on the Mega: RX1 = 19, TX1 = 18).
+
+### Switches
+
+Connect each switch between its pin and GND (active LOW).
+
+| Switch | ESP32 | Arduino |
+|---|---:|---:|
+| BIT0 (LSB) | 32 | D2 |
+| BIT1 | 33 | D3 |
+| BIT2 (MSB) | 25 | D4 |
+| Finger present | 26 | D5 |
+
+The three BIT switches select a finger identity from 0 to 7. For other ESP32 boards, see [`BOARD_NOTES.md`](esp32-fake-sensor/BOARD_NOTES.md).
+
+## Features
+
+- Enrollment, search, delete, empty and template count
+- 1:1 match and template upload / download (need custom packet code on the master, see [Limitations](#limitations))
+- Optional password check
+- LED control commands are acknowledged
+
+## Supported commands
 
 | Command | Opcode | Notes |
 |---|---:|---|
-| `GetImage` | `0x01` | Captures current switch code if finger present |
-| `Image2Tz` | `0x02` | Loads capture into buffer 1 or 2 |
-| `Match` | `0x03` | 1:1 compare of buffers 1 and 2 |
-| `Search` | `0x04` | 1:N database search |
-| `RegModel` | `0x05` | Merges buffers 1 & 2 into model |
-| `Store` | `0x06` | Stores model to template ID |
-| `LoadChar` | `0x07` | Loads stored template into buffer |
-| `UpChar` | `0x08` | Exports 256B RAM or 512B Flash template |
-| `DownChar` | `0x09` | Imports 256B fake template (`[code, 0x00 * 255]`) |
-| `Delete` | `0x0C` | Deletes a range of template IDs |
-| `Empty` | `0x0D` | Clears database and buffers |
+| `GetImage` | `0x01` | Reads the switches if a finger is present |
+| `Image2Tz` | `0x02` | Loads the capture into buffer 1 or 2 |
+| `Match` | `0x03` | Compares buffers 1 and 2 |
+| `Search` | `0x04` | Searches the database |
+| `RegModel` | `0x05` | Creates a model if both buffers match |
+| `Store` | `0x06` | Stores the model (slot 1 only) |
+| `LoadChar` | `0x07` | Loads a stored template into a buffer |
+| `UpChar` | `0x08` | Exports a 256 or 512 byte fake template |
+| `DownChar` | `0x09` | Imports a 256 byte fake template |
+| `Delete` | `0x0C` | Deletes a range of IDs |
+| `Empty` | `0x0D` | Clears the database and buffers |
 | `ReadSysParam` | `0x0F` | Returns system parameters |
-| `SetPassword` | `0x12` | Updates expected 32-bit password |
-| `VerifyPassword` | `0x13` | Authenticates password |
-| `HiSpeedSearch` | `0x1B` | Alias for `Search` |
-| `TemplateCount` | `0x1D` | Returns occupied slot count |
-| `AuraLedConfig` | `0x35` | ACKs LED control packets |
-| `GetEcho` | `0x40` | Custom diagnostic echo command |
+| `SetPassword` | `0x12` | Sets the password |
+| `VerifyPassword` | `0x13` | Checks the password |
+| `HiSpeedSearch` | `0x1B` | Same as `Search` |
+| `TemplateCount` | `0x1D` | Returns the number of stored templates |
+| `AuraLedConfig` | `0x35` | Acknowledged only |
+| `GetEcho` | `0x40` | Custom diagnostic command |
 
-## Known Quirks & Parity Notes
+## Configuration
 
-- **Password enforcement guard:** `esp32-fake-sensor.ino` does **not** exempt `CMD_SETPASSWORD` when `ENFORCE_PASSWORD` is enabled, whereas `arduino-fake-sensor.ino` and `wokwi-custom-chip/chip.c` do.
-- **Store slot restriction:** `handleStore()` currently accepts `slot == 1` only.
-- **Simulated templates:** `DownChar` expects the deterministic `[code, 0x00 * 255]` format (`code <= 0x07`), not real biometric templates.
-- **Search / Echo:** `HiSpeedSearch` is an alias of `Search`, and `GetEcho` (`0x40`) is non-standard.
+Constants are near the top of each emulator source file.
 
-## Third-Party Notices & License
+| Constant | Default | Notes |
+|---|---:|---|
+| `SENSOR_BAUD` | `57600` | Must match the master |
+| `DEBUG` | on | Turn off if `SoftwareSerial` shows checksum errors |
+| `ENFORCE_PASSWORD` | off | Require password verification |
+| `SWITCHES_ACTIVE_LOW` | on | Switch polarity |
+| `MAX_TEMPLATES` | `200` | Database size |
+| `DEVICE_ADDRESS` | `0xFFFFFFFF` | Sensor address |
+| `CHUNK_SIZE` | `128` | Data packet size |
+| `MAX_PACKET_LENGTH` | `256` | ESP32 only |
+| `MAX_PAYLOAD` | `128` | Arduino and Wokwi |
+| `DOWNLOAD_TOTAL_TIMEOUT_MS` | `5000` | `DownChar` time limit |
+| `DOWNLOAD_PACKET_TIMEOUT_MS` | `2000` | Limit between packets |
 
-- Third-party attributions and BSD-licensed Tinkercad files are documented in [`THIRD PARTY NOTICES.md`](THIRD%20PARTY%20NOTICES.md).
-- Repository license: MIT — see [`LICENSE.md`](LICENSE.md).
+## Limitations
+
+- **Templates are simulated.** A 256 byte template is `[code, 0x00 × 255]`, with `code` from 0 to 7. The 512 byte version is that template twice.
+- **Nothing is saved.** The database is lost when the sensor resets.
+- **Search range.** `fingerFastSearch()` only covers IDs 0 to 162, although the emulator stores up to 200.
+- **Library support.** The Adafruit library does not provide 1:1 match or complete template transfer, and its packet buffer is too small for 128 byte data chunks.
+- **512 byte export.** This uses a custom request: `[0x02, idHigh, idLow]`.
+- **Password difference.** With `ENFORCE_PASSWORD` on, the ESP32 version blocks `SetPassword` until verified. The Arduino and Wokwi versions do not.
+
+## Tinkercad
+
+Use the [Tinkercad master sketch](tinkercad/README.md), which includes the library inline and runs at **2400 baud**. Set `SENSOR_BAUD` to `2400` on the sensor board too.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `esp32-fake-sensor/` | ESP32 emulator and board notes |
+| `arduino-fake-sensor/` | Arduino emulator |
+| `wokwi-custom-chip/` | Wokwi custom chip |
+| `esp32-master/`, `arduino-master/` | Interactive test sketches |
+| `tinkercad/` | Tinkercad workaround |
+| [`uart-tests/`](uart-tests/README.md) | UART wiring and baud rate checks |
+| [`TODO.md`](TODO.md) | Roadmap |
+
+## License
+
+MIT, see [`LICENSE.md`](LICENSE.md). The Adafruit-derived Tinkercad files remain under Adafruit's BSD license, see [`THIRD PARTY NOTICES.md`](THIRD%20PARTY%20NOTICES.md).
