@@ -136,6 +136,37 @@ Connect each switch between its pin and GND (active LOW).
 
 The three BIT switches select a finger identity from 0 to 7. For other ESP32 boards, see [`BOARD_NOTES.md`](esp32-fake-sensor/BOARD_NOTES.md).
 
+
+
+
+
+### How the switches work (no electronics knowledge needed)
+
+A real sensor reads your finger. The fake sensor reads switches instead:
+
+- The **Finger present** switch is like touching the sensor. ON means a finger is there, OFF means it is not.
+- The three **BIT** switches choose **which finger** it is. Each ON/OFF combination is a different pretend finger.
+
+| BIT2 | BIT1 | BIT0 | Pretend finger |
+|:---:|:---:|:---:|:---:|
+| OFF | OFF | OFF | Finger 0 |
+| OFF | OFF | ON | Finger 1 |
+| OFF | ON | OFF | Finger 2 |
+| OFF | ON | ON | Finger 3 |
+| ON | OFF | OFF | Finger 4 |
+| ON | OFF | ON | Finger 5 |
+| ON | ON | OFF | Finger 6 |
+| ON | ON | ON | Finger 7 |
+
+**ON** means the switch is closed, connecting the pin to GND (with the default `SWITCHES_ACTIVE_LOW` setting).
+
+**Example:** to enroll Finger 5, set BIT2 ON, BIT1 OFF and BIT0 ON, then use the Finger present switch when prompted. Later, the same combination is recognised as the same finger. A combination you never enrolled is not found.
+
+The finger number is not the same as the **ID**. The ID is the storage slot you pick during enrollment, so Finger 5 can be saved as ID 12.
+
+
+
+
 ## Features
 
 - Enrollment, search, delete, empty and template count
