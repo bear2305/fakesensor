@@ -12,6 +12,40 @@ Online simulators have no fingerprint sensor. This project fills that gap: **the
 
 **Use your own master code** (the code that controls the fingerprint sensor). The master sketches here are only for testing that the fake sensor works.
 
+
+
+## Works on real boards too
+
+This project is **not only for online simulators**. You can also flash it to a physical ESP32 or Arduino board and use it in place of a real fingerprint module.
+
+> [!WARNING]
+> **Check the logic levels of both boards before wiring them.** Arduino Uno, Nano and Mega use **5V** signals. ESP32 uses **3.3V**, and its pins are not 5V tolerant, so a direct 5V signal can permanently damage it.
+
+### Logic levels and the solution
+
+| Sending board (TX) | Receiving board (RX) | What to do |
+|---|---|---|
+| 3.3V | 3.3V | Connect directly |
+| 5V | 5V | Connect directly |
+| 5V | 3.3V | **Use a voltage divider or level shifter** |
+| 3.3V | 5V | A direct connection usually works with Uno / Nano / Mega. Use a level shifter if data is unreliable |
+
+**Solution:** use a logic level shifter module, or build a voltage divider with a 1 kΩ and a 2 kΩ resistor:
+
+```
+5V board TX ---[ 1 kΩ ]---+--- 3.3V board RX
+                          |
+                       [ 2 kΩ ]
+                          |
+                         GND (shared by both boards)
+```
+
+This lowers the 5V signal to about 3.3V. The divider goes on the line **from the 5V board's TX to the 3.3V board's RX**, whichever of the two is the master.
+
+On an ESP32, connect the switches only to **GND**, never to 5V.
+
+
+
 ## Which code do I use?
 
 | Your sensor board or simulator | Fake sensor code | Optional test master |
