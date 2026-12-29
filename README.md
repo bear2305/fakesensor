@@ -57,6 +57,7 @@ flowchart LR
     SW4((Switch)) --- FP
 ```
 
+
 ## Quick start (two boards)
 
 1. Install **Adafruit Fingerprint Sensor Library** from the Arduino Library Manager.
@@ -99,59 +100,7 @@ Connect each switch between its pin and GND (active LOW).
 | BIT2 (MSB) | 25 | D4 |
 | Finger present | 26 | D5 |
 
-For other ESP32 boards, see [`BOARD_NOTES.md`](esp32-fake-sensor/BOARD_NOTES.md).
-
-## How the switches work (simulated fingers)
-
-Think of the three BIT switches as a way to choose **which finger** you are using. Each ON/OFF combination is a different fake finger, giving 8 fingers in total.
-
-**ON** means the switch connects its pin to GND. **OFF** means it is open.
-
-| Finger number | BIT2 | BIT1 | BIT0 | Binary |
-|---:|:---:|:---:|:---:|:---:|
-| 0 | OFF | OFF | OFF | 000 |
-| 1 | OFF | OFF | ON | 001 |
-| 2 | OFF | ON | OFF | 010 |
-| 3 | OFF | ON | ON | 011 |
-| 4 | ON | OFF | OFF | 100 |
-| 5 | ON | OFF | ON | 101 |
-| 6 | ON | ON | OFF | 110 |
-| 7 | ON | ON | ON | 111 |
-
-The fourth switch, **Finger present**, is the touch: ON means a finger is on the sensor, OFF means no finger. In Wokwi, BIT0, BIT1 and BIT2 are `switch1`, `switch2` and `switch3`.
-
-**Example:** to register finger 5, set BIT2 ON, BIT1 OFF and BIT0 ON. Start enrollment, then turn **Finger present** ON. When asked, turn it OFF, then ON again with the same BIT switches. To search for that finger later, set the same combination, turn **Finger present** ON and run a search.
-
-The finger number (0 to 7) is not the storage ID. You choose the ID when you enroll, for example finger 5 saved as ID 12.
-
-## Using it on real boards
-
-The fake sensor also works on **physical boards**, not only in online simulators.
-
-> ⚠️ **Warning: check the logic levels of both boards before connecting them.** A 5V signal on a 3.3V pin can permanently damage the board.
-
-Uno, classic Nano and Mega boards use **5V**. ESP32 boards, including the Arduino Nano ESP32, use **3.3V**.
-
-| Connection | What to do |
-|---|---|
-| 5V to 5V, or 3.3V to 3.3V | Connect directly |
-| 5V TX to 3.3V RX | **Required:** voltage divider or level shifter |
-| 3.3V TX to 5V RX | Usually works directly with these Arduino boards; use a level shifter if data is unreliable |
-
-This applies in both directions, whichever board is the fake sensor.
-
-**Solution 1: voltage divider** (on the line from the 5V TX to the 3.3V RX)
-
-```mermaid
-flowchart LR
-    TX["5V board TX"] --- R1["1 kΩ resistor"] --- N(("junction"))
-    N --- RX["3.3V board RX"]
-    N --- R2["2 kΩ resistor"] --- G["GND"]
-```
-
-This lowers 5V to about 3.3V.
-
-**Solution 2: logic level shifter module.** Connect its high side to 5V, its low side to 3.3V, both to GND, and pass TX and RX through it.
+The three BIT switches select a finger identity from 0 to 7. For other ESP32 boards, see [`BOARD_NOTES.md`](esp32-fake-sensor/BOARD_NOTES.md).
 
 ## Features
 
